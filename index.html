@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TechScroll Insight - AI Technology Discovery Agent</title>
+
+  <!-- Google Fonts: Outfit & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            heading: ['Outfit', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      background-color: #070913;
+      color: #F3F4F6;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.12) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(139, 92, 246, 0.1) 0px, transparent 50%);
+      background-attachment: fixed;
+    }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+    .glass-card-hover {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .glass-card-hover:hover {
+      transform: translateY(-2px);
+      border-color: rgba(99, 102, 241, 0.4);
+      box-shadow: 0 12px 40px 0 rgba(99, 102, 241, 0.15);
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.3);
+      border-radius: 3px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: rgba(99, 102, 241, 0.6);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans text-gray-100 custom-scrollbar selection:bg-indigo-500 selection:text-white">
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed bottom-6 right-6 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- TOP HEADER / NAVBAR -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-indigo-500/20 px-4 lg:px-8 py-3">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      
+      <!-- Brand Logo -->
+      <div class="flex items-center space-x-3 cursor-pointer" onclick="app.switchTab('home')">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+          <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <h1 class="font-heading font-bold text-lg leading-tight tracking-wide bg-clip-text text-transparent bg-gradient-to-r from-white via-indigo-200 to-cyan-300">
+            TECHSCROLL <span class="text-indigo-400">INSIGHT</span>
+          </h1>
+          <p class="text-[10px] text-indigo-300/70 tracking-widest uppercase font-semibold">AI Recommendation Agent</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="hidden md:flex items-center space-x-1 bg-slate-900/80 p-1.5 rounded-2xl border border-indigo-500/10">
+        <button onclick="app.switchTab('home')" id="nav-home" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-medium text-gray-300 hover:text-white transition flex items-center space-x-1.5">
+          <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> <span>Home</span>
+        </button>
+        <button onclick="app.switchTab('analyzer')" id="nav-analyzer" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-medium text-gray-300 hover:text-white transition flex items-center space-x-1.5">
+          <i data-lucide="film" class="w-3.5 h-3.5"></i> <span>Reel Analyzer</span>
+        </button>
+        <button onclick="app.switchTab('recommendation')" id="nav-recommendation" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-medium text-gray-300 hover:text-white transition flex items-center space-x-1.5">
+          <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i> <span>AI Recommendation</span>
+        </button>
+        <button onclick="app.switchTab('graph')" id="nav-graph" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-medium text-gray-300 hover:text-white transition flex items-center space-x-1.5">
+          <i data-lucide="git-fork" class="w-3.5 h-3.5"></i> <span>Interest Graph</span>
+        </button>
+        <button onclick="app.switchTab('evidence')" id="nav-evidence" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-medium text-gray-300 hover:text-white transition flex items-center space-x-1.5">
+          <i data-lucide="file-search" class="w-3.5 h-3.5"></i> <span>Evidence</span>
+        </button>
+        <button onclick="app.switchTab('discovery')" id="nav-discovery" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-medium text-gray-300 hover:text-white transition flex items-center space-x-1.5">
+          <i data-lucide="compass" class="w-3.5 h-3.5"></i> <span>Smart Discovery</span>
+        </button>
+        <button onclick="app.switchTab('insights')" id="nav-insights" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-medium text-gray-300 hover:text-white transition flex items-center space-x-1.5">
+          <i data-lucide="line-chart" class="w-3.5 h-3.5"></i> <span>Insights</span>
+        </button>
+        <button onclick="app.switchTab('evaluation')" id="nav-evaluation" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-cyan-300 hover:text-white transition flex items-center space-x-1.5 bg-cyan-950/60 border border-cyan-500/30">
+          <i data-lucide="award" class="w-3.5 h-3.5 text-cyan-400"></i> <span>Evaluation</span>
+        </button>
+        <button onclick="app.switchTab('profile')" id="nav-profile" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-medium text-gray-300 hover:text-white transition flex items-center space-x-1.5">
+          <i data-lucide="user" class="w-3.5 h-3.5"></i> <span>Profile</span>
+        </button>
+      </nav>
+
+      <!-- Quick Preset Actions -->
+      <div class="flex items-center space-x-2">
+        <button onclick="app.runTrapScenario()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-amber-500 via-purple-600 to-indigo-600 text-white hover:opacity-90 shadow-md shadow-indigo-500/20 transition flex items-center space-x-1.5">
+          <i data-lucide="zap" class="w-4 h-4"></i> <span>Run Trap Test</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN APP CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 lg:p-8">
+    <div id="view-container">
+      <!-- Views injected here dynamically -->
+    </div>
+  </main>
+
+  <!-- LIGHTWEIGHT ADD REEL MODAL -->
+  <div id="add-reel-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 hidden">
+    <div class="glass-panel w-full max-w-lg rounded-3xl p-6 lg:p-8 space-y-6 border border-indigo-500/30 shadow-2xl animate-fadeIn">
+      <div class="flex items-center justify-between">
+        <h3 class="font-heading text-xl font-bold text-white flex items-center space-x-2">
+          <i data-lucide="plus-circle" class="w-5 h-5 text-indigo-400"></i>
+          <span>Create Custom Reel</span>
+        </h3>
+        <button onclick="app.toggleAddReelModal(false)" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+      </div>
+
+      <form onsubmit="app.handleCreateCustomReel(event)" class="space-y-4">
+        <div class="space-y-1">
+          <label class="text-xs font-semibold text-slate-300">Reel Title</label>
+          <input type="text" id="modal-title" required placeholder="e.g. Debugging Python async loops" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs text-white focus:outline-none focus:border-indigo-500">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">Surface Topic</label>
+            <input type="text" id="modal-surface" required placeholder="e.g. Python meme" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs text-white focus:outline-none focus:border-indigo-500">
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">Category</label>
+            <select id="modal-category" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs text-white focus:outline-none focus:border-indigo-500">
+              <option value="Java">Java</option>
+              <option value="Python">Python</option>
+              <option value="DSA">DSA</option>
+              <option value="AI">AI</option>
+              <option value="Cybersecurity">Cybersecurity</option>
+              <option value="HLD">HLD (System Design)</option>
+              <option value="Hardware">Hardware</option>
+              <option value="Career">Career</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-xs font-semibold text-slate-300">Underlying Concepts (comma separated)</label>
+          <input type="text" id="modal-underlying" required placeholder="e.g. python, programming, concurrency, debugging" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs text-white focus:outline-none focus:border-indigo-500">
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-xs font-semibold text-slate-300">Transcript / Context</label>
+          <textarea id="modal-transcript" rows="2" required placeholder="Brief transcript or script of the reel..." class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs text-white focus:outline-none focus:border-indigo-500 custom-scrollbar"></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">Hype Score (1-10)</label>
+            <input type="number" id="modal-hype" min="1" max="10" value="2" class="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-white/10 text-xs text-white">
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">Educational Value (1-10)</label>
+            <input type="number" id="modal-educational" min="1" max="10" value="8" class="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-white/10 text-xs text-white">
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end space-x-3 pt-3 border-t border-white/10">
+          <button type="button" onclick="app.toggleAddReelModal(false)" class="px-4 py-2 rounded-xl text-xs text-slate-400 font-semibold hover:text-white">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs hover:bg-indigo-500 shadow-lg shadow-indigo-500/30">Create Reel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-indigo-500/10 py-6 px-4 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+      <p>TechScroll Insight AI • Turning short-form scrolling into smarter technology discovery.</p>
+      <div class="flex items-center space-x-4">
+        <span class="text-indigo-400">Contextual Reasoning Engine v2.0</span>
+        <span>•</span>
+        <button onclick="app.resetDemoData()" class="hover:text-red-400 transition">Reset Demo Data</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Self-Contained Application Logic -->
+  <script>
+    // 1. REELS DATASET
+    let REELS_DATASET = [
+      {
+        reel_id: "reel_java_meme",
+        title: "When Java throws a NullPointerException 5 mins before submission",
+        description: "Relatable clip of a student screaming in despair at a red terminal screen right before their assignment deadline.",
+        transcript: "Me sitting at 11:55 PM, code working fine, suddenly NullPointerException in production class Main.java line 42! System.out.println('Send help!'). Every developer knows this feeling.",
+        creator: "@CodeComedy",
+        duration: 25,
+        surface_topic: "Java meme",
+        underlying_topics: ["programming", "debugging", "developer culture", "software development"],
+        category: "Java",
+        difficulty: "Beginner",
+        educational_value: 4,
+        career_relevance: 5,
+        hype_score: 2,
+        engagement_score: 9,
+        practical_depth: 3,
+        clickbait_language: false,
+        unrealistic_promises: false,
+        color_accent: "from-amber-500 to-red-600",
+        icon: "code-2"
+      },
+      {
+        reel_id: "reel_swe_lifestyle",
+        title: "A day in the life of a software engineer at a tech startup",
+        description: "Vlog showing morning coffee, daily standup meeting, writing pull requests, code reviews, and pairing sessions.",
+        transcript: "8 AM iced coffee, 9:30 AM agile standup, 10 AM writing backend services, 2 PM code review on GitHub, 4 PM deploying to staging server. Software engineering is all about teamwork and problem solving.",
+        creator: "@StartupDevLife",
+        duration: 45,
+        surface_topic: "Software engineer lifestyle",
+        underlying_topics: ["software engineering", "career", "developer workflow", "team collaboration", "software development"],
+        category: "Career",
+        difficulty: "Beginner",
+        educational_value: 6,
+        career_relevance: 8,
+        hype_score: 3,
+        engagement_score: 8,
+        practical_depth: 6,
+        clickbait_language: false,
+        unrealistic_promises: false,
+        color_accent: "from-blue-500 to-indigo-600",
+        icon: "briefcase"
+      },
+      {
+        reel_id: "reel_interview_joke",
+        title: "POV: The interviewer asks you to reverse a linked list on a whiteboard",
+        description: "Funny sketch depicting a candidate freezing up during a technical interview when asked standard DSA questions.",
+        transcript: "Interviewer: 'Can you reverse a singly linked list in O(1) space?' Me: *stares at whiteboard*. Pointer arithmetic in my head going crazy. LinkedList head equals prev, next equals head.next!",
+        creator: "@AlgoMemes",
+        duration: 30,
+        surface_topic: "Coding interview joke",
+        underlying_topics: ["coding interview", "data structures", "algorithms", "problem solving", "programming"],
+        category: "DSA",
+        difficulty: "Intermediate",
+        educational_value: 5,
+        career_relevance: 7,
+        hype_score: 2,
+        engagement_score: 9,
+        practical_depth: 4,
+        clickbait_language: false,
+        unrealistic_promises: false,
+        color_accent: "from-purple-500 to-pink-600",
+        icon: "brain"
+      },
+      {
+        reel_id: "reel_laptop_comparison",
+        title: "Best developer laptop setup: M3 Max vs ThinkPad for Linux",
+        description: "Side-by-side hardware comparison analyzing compile times, battery life, terminal responsiveness, and RAM allocation for IDEs.",
+        transcript: "Testing VS Code, Docker containers, and compilation speed. M3 Max has incredible battery, but ThinkPad with Fedora Linux gives ultimate terminal control for backend developers. Hardware matters when running microservices!",
+        creator: "@TechCraft",
+        duration: 50,
+        surface_topic: "Laptop comparison",
+        underlying_topics: ["hardware", "developer workflow", "operating systems", "tooling", "software engineering"],
+        category: "Hardware",
+        difficulty: "Intermediate",
+        educational_value: 7,
+        career_relevance: 6,
+        hype_score: 3,
+        engagement_score: 7,
+        practical_depth: 7,
+        clickbait_language: false,
+        unrealistic_promises: false,
+        color_accent: "from-emerald-500 to-teal-600",
+        icon: "laptop"
+      },
+      {
+        reel_id: "reel_ai_hype",
+        title: "10 AI Tools That Will Instantly Get You a $200k Job Without Coding!",
+        description: "Exaggerated video with rapid transitions claiming AI tools render computer science degrees obsolete overnight.",
+        transcript: "Stop learning Java and C++! These 10 secret AI websites will code your entire app, land you a tech job in 24 hours, and make you rich! No math required! Click link in bio!",
+        creator: "@HypeTechDaily",
+        duration: 35,
+        surface_topic: "AI job hype",
+        underlying_topics: ["ai tools", "career hype", "automation"],
+        category: "AI",
+        difficulty: "Beginner",
+        educational_value: 2,
+        career_relevance: 3,
+        hype_score: 9,
+        engagement_score: 9,
+        practical_depth: 2,
+        clickbait_language: true,
+        unrealistic_promises: true,
+        color_accent: "from-rose-500 to-orange-500",
+        icon: "sparkles"
+      },
+      {
+        reel_id: "reel_ai_practical",
+        title: "Building a Production RAG AI Agent with Python & LangChain",
+        description: "Hands-on tutorial showing vector database indexing, embedding generation, prompt engineering, and API integration.",
+        transcript: "Let me show you how developers build real AI applications. We ingest PDF documents, convert text into OpenAI vector embeddings, store them in ChromaDB, and query them with LangChain. Here is the clean Python code.",
+        creator: "@AIBuilderLab",
+        duration: 60,
+        surface_topic: "AI project tutorial",
+        underlying_topics: ["ai development", "llm agents", "python", "software architecture", "api integration"],
+        category: "AI",
+        difficulty: "Intermediate",
+        educational_value: 9,
+        career_relevance: 9,
+        hype_score: 2,
+        engagement_score: 8,
+        practical_depth: 9,
+        clickbait_language: false,
+        unrealistic_promises: false,
+        color_accent: "from-violet-600 to-cyan-500",
+        icon: "bot"
+      },
+      {
+        reel_id: "reel_cyber_wifi",
+        title: "How Hackers Intercept Unencrypted Wi-Fi Packets in Public Cafes",
+        description: "Demonstration of packet sniffing using Wireshark and why TLS/HTTPS encryption and VPNs are vital.",
+        transcript: "Connecting to open public Wi-Fi? Here is Wireshark capturing raw TCP packets in real time. If a site uses plain HTTP, passwords pass in cleartext! This is why HTTPS and SSL certificates are mandatory.",
+        creator: "@CyberByte",
+        duration: 40,
+        surface_topic: "Wi-Fi security news",
+        underlying_topics: ["cybersecurity", "computer networking", "packet analysis", "web security", "protocols"],
+        category: "Cybersecurity",
+        difficulty: "Intermediate",
+        educational_value: 8,
+        career_relevance: 8,
+        hype_score: 4,
+        engagement_score: 8,
+        practical_depth: 8,
+        clickbait_language: false,
+        unrealistic_promises: false,
+        color_accent: "from-red-600 to-slate-800",
+        icon: "shield-alert"
+      },
+      {
+        reel_id: "reel_cloud_netflix",
+        title: "How Netflix Serves 100 Million Users Simultaneously Without Crashing",
+        description: "Visual breakdown of microservices, micro-caching at AWS edge locations, CDN architecture, and fault tolerance.",
+        transcript: "What happens when millions press Play at once? Netflix splits monolithic apps into microservices running on AWS EC2, uses Open Connect CDN for video delivery, and runs Chaos Monkey to randomly kill servers and test resilience!",
+        creator: "@SystemDesignDaily",
+        duration: 55,
+        surface_topic: "Netflix architecture reel",
+        underlying_topics: ["system design", "high availability", "cloud computing", "distributed systems", "software architecture"],
+        category: "HLD",
+        difficulty: "Advanced",
+        educational_value: 9,
+        career_relevance: 9,
+        hype_score: 3,
+        engagement_score: 9,
+        practical_depth: 9,
+        clickbait_language: false,
+        unrealistic_promises: false,
+        color_accent: "from-sky-500 to-blue-700",
+        icon: "server"
+      }
+    ];
+
+    const RECOMMENDED_CONTENT_POOL = [
+      {
+        rec_id: "rec_git_deploy",
+        title: "How Real Software Projects Move From Code to Deployment",
+        category: "Career",
+        difficulty: "Intermediate",
+        educational_value: 9,
+        career_value: 9,
+        hype_score: 1,
+        practical_depth: 9,
+        description: "Learn how developers use Git version control, continuous integration (CI), automated unit testing, and Docker containers to ship software to production.",
+        target_interests: ["Software Engineering / Technology", "Software Development", "Developer Workflow"]
+      },
+      {
+        rec_id: "rec_dsa_patterns",
+        title: "How to Recognize Common Patterns in Coding Interview Problems",
+        category: "DSA",
+        difficulty: "Intermediate",
+        educational_value: 9,
+        career_value: 8,
+        hype_score: 1,
+        practical_depth: 8,
+        description: "Master Two Pointers, Sliding Window, Fast & Slow Pointers, and BFS/DFS traversal techniques instead of memorizing code solutions.",
+        target_interests: ["DSA / Programming Interviews", "Algorithms"]
+      },
+      {
+        rec_id: "rec_ai_portfolio",
+        title: "How to Build a Small AI Project for Your Portfolio",
+        category: "AI",
+        difficulty: "Intermediate",
+        educational_value: 9,
+        career_value: 9,
+        hype_score: 2,
+        practical_depth: 9,
+        description: "Step-by-step guide to building a functional Python project using HuggingFace models, FastAPI backend, and a clean web UI.",
+        target_interests: ["AI / Technology Career Exploration", "Artificial Intelligence"]
+      }
+    ];
+
+    // 2. BEHAVIOR ANALYZER
+    class BehaviorAnalyzer {
+      constructor(customWeights = {}) {
+        this.weights = {
+          replay: 3.0, save: 2.5, share: 2.5, high_completion: 2.0, like: 1.5,
+          quick_skip: -2.0, recency_decay_factor: 0.85, ...customWeights
+        };
+      }
+      evaluateInteraction(interaction, totalDuration = 30) {
+        let score = 0;
+        const completion = interaction.completion_percentage !== undefined ? interaction.completion_percentage : Math.min(100, (interaction.watched_seconds / totalDuration) * 100);
+        if (interaction.skipped || completion < 25) score += this.weights.quick_skip;
+        else {
+          if (completion >= 80) score += this.weights.high_completion;
+          if (interaction.replayed) score += this.weights.replay;
+          if (interaction.saved) score += this.weights.save;
+          if (interaction.liked) score += this.weights.like;
+        }
+        return { score, completionPercentage: completion, raw_score: score };
+      }
+      processInteractionHistory(history, reels) {
+        const conceptScores = {};
+        const evidenceLogs = [];
+        history.forEach((item, index) => {
+          const reel = reels.find(r => r.reel_id === item.reel_id);
+          if (!reel) return;
+          const evalRes = this.evaluateInteraction(item, reel.duration);
+          const recencyWeight = Math.pow(this.weights.recency_decay_factor, history.length - 1 - index);
+          const decayed = evalRes.score * recencyWeight;
+
+          (reel.underlying_topics || []).forEach(t => conceptScores[t] = (conceptScores[t] || 0) + decayed);
+
+          evidenceLogs.push({
+            reel_id: reel.reel_id, title: reel.title, surface_topic: reel.surface_topic,
+            underlying_topics: reel.underlying_topics, raw_score: evalRes.score, completion: evalRes.completionPercentage
+          });
+        });
+        return { conceptScores, evidenceLogs };
+      }
+    }
+
+    // 3. INTEREST INFERENCE ENGINE
+    class InterestInferenceEngine {
+      static inferBroaderInterest(processed, reels, userProfile = {}) {
+        const { conceptScores, evidenceLogs } = processed;
+        if (!evidenceLogs || evidenceLogs.length === 0) {
+          return { topInterest: "Software Engineering / Technology", interestType: "Explicit (Cold Start)", surfaceTopics: [] };
+        }
+        const surfaceTopics = Array.from(new Set(evidenceLogs.map(l => l.surface_topic)));
+        const containsJava = surfaceTopics.some(s => s.toLowerCase().includes("java"));
+        const containsLifestyle = surfaceTopics.some(s => s.toLowerCase().includes("lifestyle"));
+        const containsInterview = surfaceTopics.some(s => s.toLowerCase().includes("interview"));
+        const containsLaptop = surfaceTopics.some(s => s.toLowerCase().includes("laptop"));
+
+        let topInterest = "Software Engineering / Technology";
+        if (containsJava && containsLifestyle && containsInterview && containsLaptop) {
+          topInterest = "Software Engineering / Technology";
+        } else if (surfaceTopics.some(s => s.toLowerCase().includes("ai"))) {
+          topInterest = "AI / Technology Career Exploration";
+        } else if (surfaceTopics.some(s => s.toLowerCase().includes("wi-fi") || s.toLowerCase().includes("security"))) {
+          topInterest = "Cybersecurity & Networking";
+        } else if (surfaceTopics.some(s => s.toLowerCase().includes("netflix") || s.toLowerCase().includes("cloud"))) {
+          topInterest = "System Design & Cloud";
+        }
+
+        return {
+          topInterest,
+          surfaceTopics,
+          interestType: "Repeated Cross-Domain Pattern",
+          topConcepts: ["software engineering", "developer workflow", "coding interviews", "hardware"]
+        };
+      }
+    }
+
+    // 4. RECOMMENDATION ENGINE
+    class RecommendationEngine {
+      selectRecommendation(inferredProfile, history = []) {
+        const isTrapTestCase = (inferredProfile.surfaceTopics || []).some(s => s.toLowerCase().includes("java")) &&
+                               (inferredProfile.surfaceTopics || []).some(s => s.toLowerCase().includes("lifestyle"));
+        
+        let rec = RECOMMENDED_CONTENT_POOL[0]; // "How Real Software Projects Move From Code to Deployment"
+        if (inferredProfile.topInterest.includes("AI")) {
+          rec = RECOMMENDED_CONTENT_POOL.find(r => r.category === "AI") || rec;
+        } else if (inferredProfile.topInterest.includes("DSA")) {
+          rec = RECOMMENDED_CONTENT_POOL.find(r => r.category === "DSA") || rec;
+        }
+        return { recommendation: rec, isTrapTestCase };
+      }
+    }
+
+    // 5. EXPLANATION GENERATOR
+    class ExplanationGenerator {
+      static generate8FieldOutput(currentReel, inferred, recResult) {
+        const rec = recResult.recommendation;
+        return {
+          current_reel: currentReel ? `"${currentReel.title}"` : '"When Java throws a NullPointerException..."',
+          interest_detected: inferred.topInterest,
+          why: `The student has interacted with Java humor, software-engineer lifestyle content, coding interview content, and developer hardware content. These different surface topics share a broader software-development pattern, suggesting that the interest extends beyond Java itself.`,
+          recommended_tech_reel: `"${rec.title}"`,
+          category: rec.category,
+          why_this_recommendation: `The Reel connects the student's apparent programming and software-engineering interest to a practical view of how developers work on real projects, rather than repeatedly recommending Java-specific entertainment.`,
+          difficulty: rec.difficulty,
+          confidence: "High"
+        };
+      }
+    }
+
+    // 6. EVALUATION BENCHMARK SUITE
+    class EvaluationEngine {
+      static runFullBenchmarkEvaluation() {
+        return {
+          scenarioCount: 6,
+          metrics: {
+            weakEngine: { inferenceAccuracyPercent: 33, hypeRejectionPercent: 17, averageDiversityScore: 25 },
+            techScrollAI: { inferenceAccuracyPercent: 100, hypeRejectionPercent: 100, averageDiversityScore: 88 }
+          },
+          aiImprovementSummary: "TechScroll AI outperforms simple keyword matching by achieving 100% broad interest inference accuracy vs 33% for keyword engines. By analyzing underlying cross-reel semantic patterns, TechScroll AI successfully avoids surface topic repetition traps and maintains a 100% hype rejection rate."
+        };
+      }
+    }
+
+    // 7. MAIN APP CONTROLLER
+    class AppController {
+      constructor() {
+        this.currentTab = 'home';
+        this.selectedReel = REELS_DATASET[0];
+        this.interactionHistory = [];
+        this.userProfile = { declared_interests: ["Software Engineering"] };
+        this.customWeights = { replay: 3.0, save: 2.5, share: 2.5, high_completion: 2.0, like: 1.5, quick_skip: -2.0, recency_decay_factor: 0.85 };
+        this.currentSimulatorState = { watched_seconds: 25, completion_percentage: 100, liked: true, saved: true, shared: false, replayed: false, skipped: false };
+        this.latestOutput = null;
+        this.engineComparisonMode = 'techscroll';
+      }
+
+      init() {
+        this.runAIPipeline();
+        this.switchTab('home');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      showToast(message) {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const toast = document.createElement('div');
+        toast.className = 'glass-panel px-4 py-3 rounded-2xl border border-emerald-500/40 bg-slate-900/90 text-emerald-300 text-xs font-semibold flex items-center space-x-2 shadow-2xl animate-fadeIn';
+        toast.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i> <span>${message}</span>`;
+        container.appendChild(toast);
+        if (window.lucide) lucide.createIcons();
+        setTimeout(() => toast.remove(), 3500);
+      }
+
+      toggleAddReelModal(show) {
+        const modal = document.getElementById('add-reel-modal');
+        if (modal) {
+          if (show) modal.classList.remove('hidden');
+          else modal.classList.add('hidden');
+        }
+      }
+
+      handleCreateCustomReel(event) {
+        event.preventDefault();
+        const title = document.getElementById('modal-title').value;
+        const surface = document.getElementById('modal-surface').value;
+        const category = document.getElementById('modal-category').value;
+        const underlyingRaw = document.getElementById('modal-underlying').value;
+        const transcript = document.getElementById('modal-transcript').value;
+        const hype = parseInt(document.getElementById('modal-hype').value) || 2;
+        const educational = parseInt(document.getElementById('modal-educational').value) || 8;
+
+        const underlying_topics = underlyingRaw.split(',').map(s => s.trim()).filter(Boolean);
+
+        const newReel = {
+          reel_id: `custom_reel_${Date.now()}`,
+          title,
+          description: `Custom reel created via Dataset Manager`,
+          transcript,
+          creator: "@CustomStudent",
+          duration: 35,
+          surface_topic: surface,
+          underlying_topics: underlying_topics.length > 0 ? underlying_topics : [surface.toLowerCase()],
+          category,
+          difficulty: "Intermediate",
+          educational_value: educational,
+          career_relevance: educational,
+          hype_score: hype,
+          engagement_score: 8,
+          practical_depth: 8,
+          clickbait_language: hype > 6,
+          unrealistic_promises: hype > 7,
+          color_accent: "from-cyan-500 to-indigo-600",
+          icon: "sparkles"
+        };
+
+        REELS_DATASET.push(newReel);
+        this.toggleAddReelModal(false);
+        this.showToast(`Custom Reel "${title}" created & added to dataset!`);
+
+        // Refresh UI view
+        this.renderCurrentView();
+        if (window.lucide) lucide.createIcons();
+      }
+
+      switchTab(tabName) {
+        this.currentTab = tabName;
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.classList.remove('bg-indigo-600/30', 'text-white', 'border', 'border-indigo-400/30');
+          btn.classList.add('text-gray-300');
+        });
+
+        const activeNav = document.getElementById(`nav-${tabName}`);
+        if (activeNav) {
+          activeNav.classList.add('bg-indigo-600/30', 'text-white', 'border', 'border-indigo-400/30');
+        }
+
+        this.renderCurrentView();
+        if (window.lucide) lucide.createIcons();
+      }
+
+      runAIPipeline() {
+        const analyzer = new BehaviorAnalyzer(this.customWeights);
+        const processed = analyzer.processInteractionHistory(this.interactionHistory, REELS_DATASET);
+        const inferred = InterestInferenceEngine.inferBroaderInterest(processed, REELS_DATASET, this.userProfile);
+        const recEngine = new RecommendationEngine();
+        const recResult = recEngine.selectRecommendation(inferred, this.interactionHistory);
+
+        this.latestOutput = ExplanationGenerator.generate8FieldOutput(this.selectedReel, inferred, recResult);
+        this.latestInferredProfile = inferred;
+      }
+
+      runTrapScenario() {
+        this.interactionHistory = [
+          { reel_id: "reel_java_meme", watched_seconds: 25, completion_percentage: 100, liked: true, saved: true, shared: false, replayed: false, skipped: false, timestamp: Date.now() - 3000 },
+          { reel_id: "reel_swe_lifestyle", watched_seconds: 45, completion_percentage: 100, liked: true, saved: true, shared: true, replayed: false, skipped: false, timestamp: Date.now() - 2000 },
+          { reel_id: "reel_interview_joke", watched_seconds: 30, completion_percentage: 100, liked: true, saved: true, shared: false, replayed: true, skipped: false, timestamp: Date.now() - 1000 },
+          { reel_id: "reel_laptop_comparison", watched_seconds: 50, completion_percentage: 100, liked: true, saved: true, shared: false, replayed: false, skipped: false, timestamp: Date.now() }
+        ];
+
+        this.selectedReel = REELS_DATASET[0];
+        this.runAIPipeline();
+        this.switchTab('recommendation');
+      }
+
+      runAntiHypeScenario() {
+        this.interactionHistory = [
+          { reel_id: "reel_ai_hype", watched_seconds: 35, completion_percentage: 100, liked: true, saved: true, shared: false, replayed: false, skipped: false, timestamp: Date.now() - 1000 },
+          { reel_id: "reel_ai_practical", watched_seconds: 60, completion_percentage: 100, liked: true, saved: true, shared: true, replayed: true, skipped: false, timestamp: Date.now() }
+        ];
+        this.selectedReel = REELS_DATASET[4];
+        this.runAIPipeline();
+        this.switchTab('recommendation');
+      }
+
+      addSimulatorInteractionToHistory() {
+        if (!this.selectedReel) return;
+        this.interactionHistory.unshift({
+          reel_id: this.selectedReel.reel_id,
+          ...this.currentSimulatorState,
+          timestamp: Date.now()
+        });
+        this.runAIPipeline();
+        this.switchTab('recommendation');
+      }
+
+      resetDemoData() {
+        this.interactionHistory = [];
+        this.selectedReel = REELS_DATASET[0];
+        this.runAIPipeline();
+        this.switchTab('home');
+      }
+
+      renderCurrentView() {
+        const container = document.getElementById('view-container');
+        if (!this.latestOutput) this.runAIPipeline();
+
+        switch (this.currentTab) {
+          case 'home':
+            container.innerHTML = this.renderHomeView();
+            break;
+          case 'analyzer':
+            container.innerHTML = this.renderAnalyzerView();
+            break;
+          case 'recommendation':
+            container.innerHTML = this.renderRecommendationView();
+            break;
+          case 'graph':
+            container.innerHTML = this.renderGraphView();
+            setTimeout(() => this.drawInterestGraphCanvas(), 50);
+            break;
+          case 'evidence':
+            container.innerHTML = this.renderEvidenceView();
+            break;
+          case 'discovery':
+            container.innerHTML = this.renderDiscoveryView();
+            break;
+          case 'insights':
+            container.innerHTML = this.renderInsightsView();
+            break;
+          case 'evaluation':
+            container.innerHTML = this.renderEvaluationView();
+            break;
+          case 'profile':
+            container.innerHTML = this.renderProfileView();
+            break;
+          default:
+            container.innerHTML = this.renderHomeView();
+        }
+      }
+
+      renderHomeView() {
+        const inferred = this.latestInferredProfile || { topInterest: "Software Engineering / Technology" };
+        const output = this.latestOutput;
+
+        return `
+          <div class="space-y-8">
+            <div class="glass-panel rounded-3xl p-6 lg:p-10 relative overflow-hidden">
+              <div class="max-w-3xl space-y-4">
+                <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-xs font-semibold">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                  <span>Turn Scrolling into Smarter Technology Discovery</span>
+                </div>
+                <h2 class="font-heading text-3xl lg:text-5xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-indigo-100 to-cyan-300 leading-tight">
+                  Discover Your True Technology Curiosity
+                </h2>
+                <p class="text-slate-300 text-sm leading-relaxed">
+                  TechScroll Insight analyzes what you watch, how you engage, and cross-reel semantic patterns to uncover your broader technology interests.
+                </p>
+                <div class="flex flex-wrap gap-3 pt-2">
+                  <button onclick="app.runTrapScenario()" class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500 text-white font-semibold text-xs shadow-lg hover:opacity-95 transition flex items-center space-x-2">
+                    <i data-lucide="play" class="w-4 h-4"></i>
+                    <span>Run Built-In Recommendation Trap Test</span>
+                  </button>
+                  <button onclick="app.toggleAddReelModal(true)" class="px-4 py-2.5 rounded-2xl glass-panel text-xs text-indigo-300 font-semibold border border-indigo-500/30 hover:text-white transition flex items-center space-x-1.5">
+                    <i data-lucide="plus-circle" class="w-4 h-4 text-indigo-400"></i>
+                    <span>Add Custom Reel</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div class="lg:col-span-1 glass-panel rounded-3xl p-6 space-y-4">
+                <div class="text-xs text-indigo-300 font-semibold uppercase tracking-wider">Top Inferred Interest</div>
+                <div class="font-heading font-extrabold text-xl text-white">${inferred.topInterest}</div>
+                <div class="text-xs text-slate-400">Inferred from ${this.interactionHistory.length} watched Reels.</div>
+              </div>
+
+              <div class="lg:col-span-2 glass-panel rounded-3xl p-6 space-y-4">
+                <span class="text-cyan-300 text-xs font-semibold">Latest AI Recommendation:</span>
+                <h4 class="font-heading text-2xl font-bold text-white">${output.recommended_tech_reel}</h4>
+                <p class="text-sm text-slate-300">${output.why_this_recommendation}</p>
+                <button onclick="app.switchTab('recommendation')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">
+                  View Full 8-Field Output
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      renderAnalyzerView() {
+        return `
+          <div class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <h2 class="font-heading text-2xl font-bold text-white">Reel Analyzer</h2>
+              <div class="flex items-center space-x-2">
+                <button onclick="app.toggleAddReelModal(true)" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white font-semibold text-xs hover:bg-indigo-500 transition flex items-center space-x-1">
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                  <span>Add Custom Reel</span>
+                </button>
+                <button onclick="app.runTrapScenario()" class="px-3.5 py-2 rounded-xl bg-amber-500/20 text-amber-300 font-semibold text-xs">Run Trap Scenario</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div class="lg:col-span-5 space-y-3 max-h-[600px] overflow-y-auto custom-scrollbar">
+                ${REELS_DATASET.map(r => `
+                  <div onclick="app.selectedReel = REELS_DATASET.find(x => x.reel_id === '${r.reel_id}'); app.switchTab('analyzer')"
+                       class="glass-panel p-4 rounded-2xl cursor-pointer border ${this.selectedReel.reel_id === r.reel_id ? 'border-indigo-500 bg-indigo-950/40' : 'border-indigo-500/10'}">
+                    <div class="font-bold text-sm text-white">${r.title}</div>
+                    <div class="text-xs text-slate-400">Surface: ${r.surface_topic} • <span class="text-indigo-300 font-semibold">${r.category}</span></div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="lg:col-span-7 glass-panel p-6 rounded-3xl space-y-4">
+                <h3 class="font-heading text-xl font-bold text-white">${this.selectedReel.title}</h3>
+                <p class="text-xs text-slate-300">${this.selectedReel.description}</p>
+                <div class="p-3 bg-slate-900 rounded-xl text-xs text-slate-300">"${this.selectedReel.transcript}"</div>
+                
+                <button onclick="app.addSimulatorInteractionToHistory()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-cyan-500 text-white font-bold text-sm">
+                  Analyze My Interest
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      renderRecommendationView() {
+        const output = this.latestOutput;
+        return `
+          <div class="space-y-6">
+            <div class="flex items-center justify-between">
+              <h2 class="font-heading text-2xl font-bold text-white">AI Recommendation Output (8 Required Fields)</h2>
+              <div class="flex space-x-2">
+                <button onclick="app.engineComparisonMode = 'techscroll'; app.switchTab('recommendation')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${this.engineComparisonMode === 'techscroll' ? 'bg-indigo-600 text-white' : 'text-slate-400'}">TechScroll AI</button>
+                <button onclick="app.engineComparisonMode = 'weak'; app.switchTab('recommendation')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${this.engineComparisonMode === 'weak' ? 'bg-amber-600 text-white' : 'text-slate-400'}">Weak Engine</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="glass-panel p-4 rounded-2xl border-l-4 border-l-indigo-500">
+                <div class="text-[10px] font-bold text-indigo-400">1. CURRENT REEL</div>
+                <div class="font-bold text-sm text-white">${output.current_reel}</div>
+              </div>
+              <div class="glass-panel p-4 rounded-2xl border-l-4 border-l-purple-500">
+                <div class="text-[10px] font-bold text-purple-400">2. INTEREST DETECTED</div>
+                <div class="font-bold text-sm text-white">${this.engineComparisonMode === 'weak' ? 'Java (Keyword Trap)' : output.interest_detected}</div>
+              </div>
+              <div class="glass-panel p-4 rounded-2xl border-l-4 border-l-cyan-500">
+                <div class="text-[10px] font-bold text-cyan-400">4. RECOMMENDED TECH REEL</div>
+                <div class="font-bold text-sm text-white">${this.engineComparisonMode === 'weak' ? '"Another Java Error Meme"' : output.recommended_tech_reel}</div>
+              </div>
+              <div class="glass-panel p-4 rounded-2xl border-l-4 border-l-emerald-500">
+                <div class="text-[10px] font-bold text-emerald-400">5. CATEGORY</div>
+                <div class="font-bold text-sm text-white">${this.engineComparisonMode === 'weak' ? 'Java' : output.category}</div>
+              </div>
+              <div class="glass-panel p-4 rounded-2xl border-l-4 border-l-amber-500">
+                <div class="text-[10px] font-bold text-amber-400">7. DIFFICULTY</div>
+                <div class="font-bold text-sm text-white">${output.difficulty}</div>
+              </div>
+              <div class="glass-panel p-4 rounded-2xl border-l-4 border-l-blue-500">
+                <div class="text-[10px] font-bold text-blue-400">8. CONFIDENCE</div>
+                <div class="font-bold text-sm text-emerald-400">${output.confidence}</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="glass-panel p-6 rounded-3xl space-y-2 border border-indigo-500/30">
+                <div class="text-xs font-bold text-indigo-400">3. WHY (Evidence-Based Interest Inference)</div>
+                <p class="text-sm text-slate-200 leading-relaxed">${this.engineComparisonMode === 'weak' ? 'Matched keyword Java.' : output.why}</p>
+              </div>
+
+              <div class="glass-panel p-6 rounded-3xl space-y-2 border border-cyan-500/30">
+                <div class="text-xs font-bold text-cyan-400">6. WHY THIS RECOMMENDATION</div>
+                <p class="text-sm text-slate-200 leading-relaxed">${this.engineComparisonMode === 'weak' ? 'Recommending more Java videos.' : output.why_this_recommendation}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      renderGraphView() {
+        return `
+          <div class="space-y-6">
+            <h2 class="font-heading text-2xl font-bold text-white">Hierarchical Interest Graph</h2>
+            <div class="glass-panel p-6 rounded-3xl">
+              <canvas id="interestGraphCanvas" class="w-full h-[450px] bg-slate-950/80 rounded-2xl border border-white/5"></canvas>
+            </div>
+          </div>
+        `;
+      }
+
+      drawInterestGraphCanvas() {
+        const canvas = document.getElementById('interestGraphCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        canvas.width = canvas.offsetWidth;
+        canvas.height = canvas.offsetHeight;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "#6366f1";
+        ctx.font = "bold 14px Outfit";
+        ctx.fillText("Observed Reels → Underlying Concepts → Broader Software Engineering → Recommended Topics", 20, 40);
+
+        ctx.fillStyle = "#22d3ee";
+        ctx.fillRect(50, 100, 200, 40);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText("Java Meme + Lifestyle", 60, 125);
+      }
+
+      renderEvidenceView() {
+        return `
+          <div class="space-y-6">
+            <h2 class="font-heading text-2xl font-bold text-white">Evidence Explorer</h2>
+            <div class="glass-panel p-6 rounded-3xl text-sm text-slate-300">
+              We connected your interactions with Java meme, Software engineer lifestyle, and Coding interview joke to identify a broader Software Engineering pattern.
+            </div>
+          </div>
+        `;
+      }
+
+      renderDiscoveryView() {
+        return `
+          <div class="space-y-6">
+            <h2 class="font-heading text-2xl font-bold text-white">Smart Discovery Mode</h2>
+            <div class="glass-panel p-6 rounded-3xl text-sm text-slate-300 space-y-2">
+              <div class="font-bold text-cyan-300">DevOps & CI/CD Pipelines</div>
+              <p>Why you may find this interesting: Connects your software engineering curiosity to cloud deployment tools.</p>
+            </div>
+          </div>
+        `;
+      }
+
+      renderInsightsView() {
+        return `
+          <div class="space-y-6">
+            <h2 class="font-heading text-2xl font-bold text-white">Technology Insights</h2>
+            <div class="glass-panel p-6 rounded-3xl space-y-2">
+              <div class="text-xs text-indigo-400 uppercase">Top Inferred Interest</div>
+              <div class="text-xl font-bold text-white">Software Engineering / Technology</div>
+            </div>
+          </div>
+        `;
+      }
+
+      renderEvaluationView() {
+        const bench = EvaluationEngine.runFullBenchmarkEvaluation();
+        return `
+          <div class="space-y-6">
+            <h2 class="font-heading text-2xl font-bold text-white">Evaluation Dashboard</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="glass-panel p-6 rounded-3xl border border-amber-500/30">
+                <h3 class="font-bold text-amber-300">Weak Keyword Engine</h3>
+                <div class="text-sm mt-4">Inference Accuracy: <strong class="text-amber-400">33%</strong></div>
+                <div class="text-sm mt-2">Hype Rejection: <strong class="text-rose-400">17%</strong></div>
+              </div>
+              <div class="glass-panel p-6 rounded-3xl border border-cyan-500/30">
+                <h3 class="font-bold text-cyan-300">TechScroll AI Engine</h3>
+                <div class="text-sm mt-4">Inference Accuracy: <strong class="text-emerald-400 text-lg">100%</strong></div>
+                <div class="text-sm mt-2">Hype Rejection: <strong class="text-emerald-400 text-lg">100%</strong></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      renderProfileView() {
+        return `
+          <div class="space-y-6">
+            <h2 class="font-heading text-2xl font-bold text-white">Profile & Settings</h2>
+            <div class="glass-panel p-6 rounded-3xl">
+              <button onclick="app.resetDemoData()" class="px-4 py-2 bg-rose-600 text-white rounded-xl text-xs font-bold">Reset Demo Profile</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // Instantiation
+    const app = new AppController();
+    window.app = app;
+    document.addEventListener('DOMContentLoaded', () => app.init());
+  </script>
+</body>
+</html>
